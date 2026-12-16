@@ -25,6 +25,23 @@ public class Board : MonoBehaviour
     public bool HasNextLevel => levelList != null && CurrentIndex >= 0 && CurrentIndex + 1 < levelList.Count;
     public LevelData CurrentLevel => _level;
 
+    // Gọi mỗi khi dựng xong một màn (lần đầu, Restart, Next) => đồng hồ, UI đặt lại theo màn mới.
+    public event System.Action LevelLoaded;
+
+    // false = khoá kéo thả (ví dụ hết giờ). Tự bật lại khi nạp màn mới.
+    public bool Interactive { get; set; } = true;
+
+    // true ngay khi khối cuối cùng bắt đầu được hút ra (trước khi hiệu ứng chạy xong).
+    public bool IsCleared
+    {
+        get
+        {
+            if (_occ == null) return false;
+            foreach (var b in _blocks) if (b != null && !b.Exiting) return false;
+            return true;
+        }
+    }
+
     const float FrameThickness = 0.4f;
     const float MaxStep = 0.2f;          // chia nhỏ mỗi lần kéo để khối không xuyên qua khối khác
 
@@ -131,6 +148,8 @@ public class Board : MonoBehaviour
         }
         _blocksLeft = _blocks.Count;
         RebuildOccupancy();
+        Interactive = true;
+        LevelLoaded?.Invoke();
     }
 
     void BuildGate(LevelData.GateData g)
@@ -192,6 +211,7 @@ public class Board : MonoBehaviour
     {
         var pointer = Pointer.current;
         if (pointer == null || _cam == null || _occ == null) return;
+        if (!Interactive) { if (_drag != null) EndDrag(); return; }   // đang kéo dở thì thả xuống
 
         Vector2 screen = pointer.position.ReadValue();
         Vector2 grid = WorldToGrid(_cam.ScreenToWorldPoint(screen));
