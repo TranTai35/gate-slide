@@ -142,7 +142,7 @@ public class Board : MonoBehaviour
             var go = Instantiate(spawn.prefab, transform);
             go.name = $"{spawn.prefab.name} ({spawn.color})";
             var block = go.AddComponent<Block>();
-            block.Init(this, spawn.color, spawn.cell);
+            block.Init(this, spawn.color, spawn.cell, spawn.rotation);
             _blocks.Add(block);
             _cellPos.Add(spawn.cell);
         }

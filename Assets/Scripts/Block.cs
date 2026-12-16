@@ -17,10 +17,21 @@ public class Block : MonoBehaviour
     Vector2 _visualPos;
     readonly List<SpriteRenderer> _renderers = new List<SpriteRenderer>();
 
-    public void Init(Board board, BlockColor color, Vector2Int cell)
+    public void Init(Board board, BlockColor color, Vector2Int cell, BlockRotation rotation = BlockRotation.None)
     {
         _board = board;
         Color = color;
+
+        // Xoay vị trí các ô con (không xoay cả khối, để Width/Height và toạ độ vẫn tính theo lưới).
+        if (rotation != BlockRotation.None)
+        {
+            var rot = Quaternion.Euler(0, 0, 90f * (int)rotation);
+            foreach (Transform child in transform)
+            {
+                child.localPosition = rot * child.localPosition;
+                child.localRotation = rot * child.localRotation;
+            }
+        }
 
         // Đọc hình dạng từ các ô con.
         GetComponentsInChildren(_renderers);

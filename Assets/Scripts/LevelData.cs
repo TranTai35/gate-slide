@@ -12,6 +12,8 @@ public class LevelData : ScriptableObject
         public GameObject prefab;        // prefab khối trắng (2block, 4big, Lblock...)
         public Vector2Int cell;          // ô đặt ô (0,0) của prefab
         public BlockColor color;
+        [Tooltip("Xoay ngược chiều kim đồng hồ. Sau khi xoay, ô (0,0) là ô dưới-trái của hình.")]
+        public BlockRotation rotation;
     }
 
     [Serializable]

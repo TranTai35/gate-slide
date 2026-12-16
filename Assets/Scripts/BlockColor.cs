@@ -2,6 +2,7 @@ using UnityEngine;
 
 // Màu là dữ liệu logic (so sánh khối với cổng bằng enum), Palette chỉ để tô.
 public enum BlockColor { Red, Blue, Green, Yellow, Purple, Orange }
+public enum BlockRotation { None = 0, Rotate90 = 1, Rotate180 = 2, Rotate270 = 3 }   // ngược chiều kim đồng hồ
 
 public enum GateSide { Top, Bottom, Left, Right }
 
