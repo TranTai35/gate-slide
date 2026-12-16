@@ -9,6 +9,59 @@ Làm bằng **Unity 6** (URP 2D), chạy trên trình duyệt (WebGL).
 
 ---
 
+## Trả lời 4 câu hỏi
+
+### 1. Bạn chọn game nào, và vì sao?
+
+**Block Out! – Color Sort Puzzle.** Luật của game rõ ràng và dựa hoàn toàn trên lưới ô vuông: khối trượt, va chạm, và 4 điều kiện để thoát cổng đều kiểm tra được bằng một mảng 2 chiều, không cần vật lý. Nhờ vậy mình tin dựng được cơ chế chính trong 72 giờ, rồi còn thời gian làm phần khó nhất là cảm giác kéo thả. Lưới rời rạc cũng cho phép viết solver tìm số nước ít nhất, phần điểm cộng của đề.
+
+### 2. Bạn làm được gì, chưa làm được gì?
+
+**Làm được:**
+- Cơ chế chính: kéo khối liên tục theo tay, va chạm theo lưới, 4 luật thoát cổng, hiệu ứng khối bị hút ra.
+- Thắng, thua (hết giờ), chơi lại, sang màn tiếp, về menu.
+- 6 màn, dữ liệu mỗi màn là một ScriptableObject riêng; thêm màn không phải sửa code.
+- Lưu tiến độ, menu chọn màn, nhạc và hiệu ứng âm thanh, bàn tự co theo màn hình.
+- Solver A* tìm số nước ít nhất, chạy ngay trong Editor.
+
+**Chưa làm được / còn yếu:**
+- **Đường cong độ khó chưa đều:** màn 2 và màn 3 cùng cần 3 nước, màn 3 chỉ có 2 khối nên không khó hơn màn 2. Bước nhảy từ màn 3 (3 nước) lên màn 4 (8 nước) lại quá lớn.
+- **Chưa có các loại khối đặc biệt** để tăng độ khó theo kiểu khác ngoài việc thêm khối.
+- **Chưa có Undo và gợi ý.** Đi sai thì chỉ có cách chơi lại cả màn.
+- **Chưa thử kỹ trên điện thoại:** kéo bằng ngón tay chạy được, nhưng bố cục ngang 16:9 nên trên màn hình dọc bàn chơi bị nhỏ.
+- Solver chậm với màn lớn khi chạy trong Unity Editor so với chạy ngoài .NET.
+- Thời gian mỗi màn đặt theo cảm tính, chưa dựa trên số nước.
+
+### 3. Màn 5 khó hơn màn 1 ở chỗ nào? Bạn tăng độ khó bằng cách nào?
+
+| | Màn 1 | Màn 5 |
+|---|:---:|:---:|
+| Bàn | 5×5 | 6×6 |
+| Số khối | 2 | 9 |
+| Số nước ít nhất (theo solver) | 2 | 12 |
+
+- **Màn 1:** mỗi khối kéo thẳng ra cổng là xong. Người mới hiểu luật ngay sau một lần kéo.
+- **Màn 5:** 9 khối mà cần ít nhất 12 nước, tức là có những nước chỉ để **dọn đường**: phải dời khối này sang chỗ khác thì khối kia mới ra được. Người chơi phải nghĩ trước **thứ tự** đưa khối ra, đi sai thứ tự là tự chặn mình và hết giờ.
+
+**Cách tăng độ khó:**
+- Bàn lớn hơn và nhiều khối hơn, để các khối chắn đường nhau.
+- Khối hình chữ L, T và khối xoay, khó lách qua khe hơn khối vuông.
+- Cổng hẹp, chỉ vừa đúng một chiều của khối.
+- Thời gian ngắn hơn (màn 2 và màn 6 chỉ có 1:45).
+- Dùng **solver** để đo: số nước ít nhất là thước đo độ khó, và để chắc chắn mọi màn đều giải được.
+
+### 4. Nếu có thêm 1 tuần, bạn làm gì trước tiên?
+
+**Sửa đường cong độ khó bằng solver.** Đây là chỗ yếu nhất hiện giờ, và mình đã có công cụ để sửa:
+1. Thiết kế lại màn 3 để cần khoảng 5 nước, chèn thêm màn trung gian giữa màn 3 và màn 4, sao cho số nước tăng đều.
+2. Cho solver báo thêm "số nước dọn đường" (số nước không đưa khối ra), vì đó mới là thứ làm người chơi phải suy nghĩ.
+3. Đặt thời gian mỗi màn theo số nước ít nhất, thay vì đoán.
+4. Cho vài người chơi thử, ghi lại họ kẹt ở màn nào.
+
+Sau đó: thêm **Undo** và nút **gợi ý** (lấy nước tiếp theo từ solver), rồi tới các loại khối đặc biệt.
+
+---
+
 ## Cách chơi
 
 - **Nhấn giữ và kéo** một khối để trượt nó trên bàn. Khối không đi xuyên qua khối khác hay tường.
@@ -154,4 +207,10 @@ Tạo lại âm thanh:
 python Tools/make_sounds.py Assets/Sound
 ```
 
-Font chữ: **DynaPuff** (Google Fonts, SIL Open Font License).
+---
+
+## Nguồn tài nguyên
+
+- **Font chữ:** DynaPuff (Google Fonts, SIL Open Font License).
+- **Âm thanh:** tự tổng hợp bằng `Tools/make_sounds.py`.
+- Không dùng code hay tài nguyên nào của game gốc, chỉ dựng lại cơ chế.

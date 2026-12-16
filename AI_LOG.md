@@ -1,16 +1,17 @@
-# AI Log
+# Nhật ký dùng AI
 
-Công cụ: **Claude (Claude Code)**, dùng như trợ lý lập trình. Thiết kế game, bố cục giao diện, hình ảnh và dựng scene trong Unity là mình tự làm. Mỗi lần mình chỉ nhờ AI làm một phần cụ thể, rồi tự gắn vào Unity và chơi thử.
-
-1. **Lên kế hoạch:** liệt kê các phần game cần có theo đề và chọn kiến trúc: một scene `Game` dùng chung, mỗi màn là một ScriptableObject `LevelData`, gom thứ tự màn vào `LevelList`.
-2. **Code lõi:** `Board` và `Block` dựng bàn từ `LevelData`, va chạm bằng mảng lưới thay vì collider, kéo thả liên tục, tự kiểm tra 4 luật thoát. Màn 1 và màn 2 dựng theo ảnh mẫu mình gửi.
-3. **Sửa lỗi kéo thả**, mình phát hiện khi chơi thử: khối đứng sát khối khác thì kéo không đi, khối khó lách vào khe hẹp giữa 2 khối. AI dựng lại tình huống bằng mô phỏng để tìm nguyên nhân rồi sửa.
-4. **Luồng game:** đồng hồ đếm ngược (`LevelTimer`), bảng Win/Lose (`ResultPanels`), nút Replay/Exit, lưu tiến độ (`Progress`), menu chọn màn tự sinh nút (`MainMenuController`, `LevelButton`).
-5. **Xoay khối trong dữ liệu màn** để một prefab dùng được cho cả 4 hướng.
-6. **Hiển thị:** viền theo hình khối để phân biệt hai khối cùng màu đứng sát nhau, bàn tự co cho vừa màn hình và nằm dưới đồng hồ.
-7. **Âm thanh:** viết `AudioManager`, và script `Tools/make_sounds.py` tổng hợp toàn bộ nhạc nền và hiệu ứng bằng code, không lấy file âm thanh có sẵn.
-8. **Điểm cộng – solver:** `LevelSolver` dùng A* tìm số nước ít nhất, chung luật thoát với game qua `GateRules`. Có thêm menu và nút Solve trong Editor. Kết quả: cả 6 màn giải được, ít nhất 2 / 3 / 3 / 8 / 12 / 20 nước.
-9. **Build và phát hành:** hướng dẫn cấu hình build Web cho itch.io. AI cũng tìm ra lỗi màn hình đen là do `Compress-Archive` ghi đường dẫn bằng dấu `\`, rồi tạo lại file zip đúng chuẩn.
-10. **Tài liệu:** soạn README, mô tả trang itch.io và file log này.
-
-**Mình tự làm:** ý tưởng và luật chơi, thiết kế màn 3–6, toàn bộ hình ảnh và UI (menu, nút, bảng Win/Lose, bảng chọn màn), prefab các khối, gắn script và nối nút trong Unity, chơi thử và báo lỗi, build và đăng lên itch.io.
+| Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
+|---|---|---|---|
+| Lên kế hoạch kiến trúc | Claude Code | Đề xuất một scene `Game` dùng chung, mỗi màn là một ScriptableObject `LevelData`, gom thứ tự màn vào `LevelList` | Lần đầu AI tự làm cả game khi mình chưa yêu cầu. Mình revert hết, từ đó chỉ nhờ làm từng phần |
+| Kéo thả và va chạm | Claude Code | Viết `Board`/`Block`: va chạm bằng mảng lưới, kéo liên tục có chia bước nhỏ để không xuyên khối | Mình định dùng collider, AI giải thích vì sao lưới hợp hơn. Mình tự làm prefab các hình khối |
+| Luật thoát cổng | Claude Code | Code 4 luật: cùng màu, chạm tường, vừa khe, đường ra trống | Không phải sửa |
+| Lỗi kéo 1: khối sát nhau | Claude Code | Tìm ra bước "đẩy về hàng" triệt tiêu bước đi ngang khi kéo chéo, rồi sửa | Mình phát hiện khi chơi thử và quay video gửi AI |
+| Lỗi kéo 2: lách vào khe | Claude Code | Mô phỏng tay lệch hàng 0.3 ô, viết `AlignAndMove` hút khối về đúng hàng | Mình phát hiện khi chơi thử |
+| Đồng hồ, bảng thắng/thua | Claude Code | Viết `LevelTimer`, `ResultPanels`; nút Next tự đổi thành Menu ở màn cuối | Mình tự làm UI (chữ, nút, bảng) và nối nút trong Unity |
+| Menu chọn màn, lưu tiến độ | Claude Code | Viết `Progress` (PlayerPrefs), `MainMenuController`, `LevelButton` tự sinh nút từ `LevelList` | Mình sửa bố cục UI khi nút sinh ra lệch giữa, chữ bị mất (do Scale = 10, Grid sai anchor) |
+| Dữ liệu màn | Claude Code | Dựng màn 1–2 theo ảnh mình gửi; thêm ô xoay khối để một prefab dùng cho 4 hướng | Mình tự thiết kế màn 3–6 |
+| Hiển thị | Claude Code | Viền theo hình khối; bàn tự co cho vừa màn hình | Mình phát hiện hai khối cùng màu đứng sát không phân biệt được, và bàn 7×7 đè lên đồng hồ |
+| Âm thanh | Claude Code | Viết `AudioManager` và script Python tổng hợp toàn bộ nhạc và hiệu ứng | Mình mô tả từng tiếng cần có, nghe thử rồi chọn giữ lại |
+| Solver (điểm cộng) | Claude Code | Viết `LevelSolver` (A*, số lần kéo ít nhất), tách luật thoát ra `GateRules` dùng chung với game | Lần đầu chạy trong Unity bị treo hơn 13 phút; AI phải giảm cấp phát bộ nhớ và thêm nút Cancel |
+| Build web, itch.io | Claude Code | Hướng dẫn cấu hình build Web; tìm ra lỗi màn hình đen do `Compress-Archive` ghi đường dẫn bằng `\` | Mình chỉnh nhầm Player Settings chung thay vì của profile; AI sửa thẳng file profile |
+| Tài liệu | Claude Code | Soạn README, mô tả trang itch.io, nhật ký này | Mình đọc lại và sửa phần tự đánh giá |
