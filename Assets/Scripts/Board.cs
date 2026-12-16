@@ -416,6 +416,7 @@ public class Board : MonoBehaviour
             if (_blocksLeft == 0)
             {
                 Debug.Log("Level complete!");
+                Progress.CompleteLevel(CurrentIndex);   // mở khoá màn kế tiếp
                 onLevelComplete?.Invoke();
             }
         });
