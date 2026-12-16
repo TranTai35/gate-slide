@@ -425,45 +425,13 @@ public class Board : MonoBehaviour
     }
 
     // Đủ 4 điều kiện: cùng màu, chạm cổng, vừa khe (nằm gọn trong đoạn cổng), đường thoát trống.
+    // Luật thoát nằm ở GateRules để LevelSolver dùng chung đúng một luật với game.
     bool CanExit(int index, Vector2Int p, LevelData.GateData gate)
     {
         var b = _blocks[index];
-        if (b.Color != gate.color) return false;                          // 1. cùng màu
-
-        int minX = p.x, maxX = p.x + b.Width - 1;
-        int minY = p.y, maxY = p.y + b.Height - 1;
-        int end = gate.start + gate.length - 1;
-        Vector2Int dir;
-        switch (gate.side)
-        {
-            case GateSide.Top:
-                if (maxY != _h - 1) return false;                         // 2. chạm tường có cổng
-                if (minX < gate.start || maxX > end) return false;        // 3. vừa khe
-                dir = Vector2Int.up; break;
-            case GateSide.Bottom:
-                if (minY != 0) return false;
-                if (minX < gate.start || maxX > end) return false;
-                dir = Vector2Int.down; break;
-            case GateSide.Left:
-                if (minX != 0) return false;
-                if (minY < gate.start || maxY > end) return false;
-                dir = Vector2Int.left; break;
-            default:
-                if (maxX != _w - 1) return false;
-                if (minY < gate.start || maxY > end) return false;
-                dir = Vector2Int.right; break;
-        }
-
-        foreach (var c in b.Cells)                                        // 4. đường thoát trống
-        {
-            var q = p + c + dir;
-            while (q.x >= 0 && q.y >= 0 && q.x < _w && q.y < _h)
-            {
-                if (!IsFree(q.x, q.y, index)) return false;
-                q += dir;
-            }
-        }
-        return true;
+        return GateRules.CanExit(b.CellX, b.CellY, b.Width, b.Height, (int)b.Color, p.x, p.y,
+                                 (int)gate.side, gate.start, gate.length, (int)gate.color,
+                                 _w, _h, (x, y) => IsFree(x, y, index));
     }
 
     void Exit(int index, int gateIndex)

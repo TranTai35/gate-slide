@@ -12,6 +12,8 @@ public class Block : MonoBehaviour
     public bool Exiting { get; private set; }
     public int Width { get; private set; }
     public int Height { get; private set; }
+    public int[] CellX { get; private set; }   // Cells tách thành mảng x / y cho GateRules
+    public int[] CellY { get; private set; }
 
     Board _board;
     Vector2 _visualPos;
@@ -54,6 +56,10 @@ public class Block : MonoBehaviour
             Width = Mathf.Max(Width, n.x + 1);
             Height = Mathf.Max(Height, n.y + 1);
         }
+        CellX = new int[Cells.Count];
+        CellY = new int[Cells.Count];
+        for (int i = 0; i < Cells.Count; i++) { CellX[i] = Cells[i].x; CellY[i] = Cells[i].y; }
+
         // Dời các ô con để ô dưới-trái nằm đúng gốc của khối.
         if (minX != 0 || minY != 0)
             foreach (Transform child in transform) child.localPosition -= new Vector3(minX, minY, 0);
