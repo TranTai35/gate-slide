@@ -3,7 +3,9 @@
 Game giải đố kéo khối: đưa từng khối màu ra đúng **cổng cùng màu** trước khi hết giờ.
 Làm bằng **Unity 6** (URP 2D), chạy trên trình duyệt (WebGL).
 
-🎮 **Chơi trên web:** _(dán link itch.io vào đây)_
+- 🎮 **Chơi trên web:** https://trantai35.itch.io/gate-slide
+- 🎬 **Video gameplay:** https://youtu.be/oML6w1FbHik
+- 🤖 **AI log:** [AI_LOG.md](AI_LOG.md)
 
 ---
 
