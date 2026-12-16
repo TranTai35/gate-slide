@@ -353,6 +353,7 @@ public class Board : MonoBehaviour
 
         int gate = FindExitGate(_dragIndex, cell);
         if (gate >= 0) Exit(_dragIndex, gate);
+        else AudioManager.PlayDrop();   // tiếng "cốc" khi đặt khối xuống
     }
 
     // ---------------- Luật thoát ----------------
@@ -410,6 +411,7 @@ public class Board : MonoBehaviour
     {
         var block = _blocks[index];
         block.SetLifted(false);
+        AudioManager.PlayExit();        // tiếng vỡ khi khối bị hút vào cổng
         block.PlayExit(_level.gates[gateIndex].side, () =>
         {
             _blocksLeft--;

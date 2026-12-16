@@ -37,5 +37,6 @@ public class LevelButton : MonoBehaviour
         _button.interactable = unlocked;
         _button.onClick.RemoveAllListeners();
         if (unlocked) _button.onClick.AddListener(() => onClick?.Invoke(index));
+        AudioManager.HookButton(_button);   // nút sinh ra sau khi nạp scene nên phải tự gắn tiếng bấm
     }
 }

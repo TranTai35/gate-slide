@@ -45,6 +45,7 @@ public class ResultPanels : MonoBehaviour
 
     void HideAll()
     {
+        AudioManager.RestoreMusic();
         if (winPanel != null) winPanel.SetActive(false);
         if (losePanel != null) losePanel.SetActive(false);
     }
@@ -56,6 +57,7 @@ public class ResultPanels : MonoBehaviour
         if (nextButtonLabel != null) nextButtonLabel.text = board.HasNextLevel ? nextText : lastLevelText;
         if (losePanel != null) losePanel.SetActive(false);
         if (winPanel != null) winPanel.SetActive(true);
+        AudioManager.PlayWin();
     }
 
     void ShowLose()
@@ -64,6 +66,7 @@ public class ResultPanels : MonoBehaviour
         board.Interactive = false;
         if (winPanel != null) winPanel.SetActive(false);
         if (losePanel != null) losePanel.SetActive(true);
+        AudioManager.PlayLose();
     }
 
     // ---- Gắn vào On Click của các nút trên 2 bảng ----

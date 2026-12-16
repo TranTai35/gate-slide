@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3525686178425300745
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7628072463237031172}
+  - component: {fileID: 3033932564571896050}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7628072463237031172
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3525686178425300745}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 419.77127, y: 133.3266, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3033932564571896050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3525686178425300745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e8a6de88e766674195c1370dcbcb624, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  menuMusic: {fileID: 8300000, guid: 5a3725fb5a2f1f1419c67b49dc745827, type: 3}
+  gameMusic: {fileID: 8300000, guid: a0467c6b2695eb44c8d3aff12feab36c, type: 3}
+  menuScene: MainMenu
+  gameScene: Game
+  musicVolume: 0.25
+  fadeTime: 0.6
+  buttonClick: {fileID: 8300000, guid: 8cbec181afd3b3a49a332f8562d263e6, type: 3}
+  blockDrop: {fileID: 8300000, guid: b756d07c86b218f499147fde741e1ab6, type: 3}
+  blockExit: {fileID: 8300000, guid: 26a186c1875a7094caf23fc409c9a085, type: 3}
+  winSound: {fileID: 8300000, guid: 15c64cd669f470941ae6da22709f1f12, type: 3}
+  loseSound: {fileID: 8300000, guid: c3d31c4df9ee9714c9a1e0f4809c7e0b, type: 3}
+  sfxVolume: 1
+  musicDuckWhenResult: 0.3
