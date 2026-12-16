@@ -16,8 +16,12 @@ public class Block : MonoBehaviour
     Board _board;
     Vector2 _visualPos;
     readonly List<SpriteRenderer> _renderers = new List<SpriteRenderer>();
+    // Mọi hình của khối (viền, mặt, góc) kèm thứ tự vẽ gốc; nhấc lên thì cộng thêm LiftOrder.
+    readonly List<(SpriteRenderer sr, int order)> _layers = new List<(SpriteRenderer, int)>();
+    const int BaseOrder = 10, LiftOrder = 10;
 
-    public void Init(Board board, BlockColor color, Vector2Int cell, BlockRotation rotation = BlockRotation.None)
+    public void Init(Board board, BlockColor color, Vector2Int cell,
+                     BlockRotation rotation = BlockRotation.None, float border = 0.07f, float borderDarken = 0.6f)
     {
         _board = board;
         Color = color;
@@ -54,20 +58,71 @@ public class Block : MonoBehaviour
         if (minX != 0 || minY != 0)
             foreach (Transform child in transform) child.localPosition -= new Vector3(minX, minY, 0);
 
-        foreach (var sr in _renderers)
-        {
-            sr.color = Palette.Get(color);
-            sr.sortingOrder = 10;
-            sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask; // trượt ra khỏi bàn thì bị che
-        }
+        BuildLook(Palette.Get(color), border, borderDarken);
 
         GridPos = _visualPos = cell;
         ApplyPosition();
     }
 
+    // Vẽ khối có viền bao quanh cả hình:
+    //  - lớp dưới: mỗi ô một hình vuông đủ 1x1 màu tối (chính là viền);
+    //  - lớp mặt: ô màu chính, cạnh nào giáp ngoài khối thì thụt vào "border", cạnh giáp ô cùng khối thì giữ liền;
+    //  - góc lõm (hình L, T): thêm ô tối nhỏ để viền chạy liền qua góc.
+    void BuildLook(Color fill, float border, float darken)
+    {
+        var dark = new Color(fill.r * darken, fill.g * darken, fill.b * darken, fill.a);
+        _layers.Clear();
+        var faces = new List<SpriteRenderer>(_renderers);
+        foreach (var sr in faces)
+        {
+            var t = sr.transform;
+            t.localRotation = Quaternion.identity;   // tránh scale méo khi khối đã bị xoay
+            var c = new Vector2Int(Mathf.RoundToInt(t.localPosition.x), Mathf.RoundToInt(t.localPosition.y));
+            bool l = Has(c, -1, 0), r = Has(c, 1, 0), d = Has(c, 0, -1), u = Has(c, 0, 1);
+
+            float x0 = -0.5f + (l ? 0 : border), x1 = 0.5f - (r ? 0 : border);
+            float y0 = -0.5f + (d ? 0 : border), y1 = 0.5f - (u ? 0 : border);
+            Place(sr, c, new Rect(x0, y0, x1 - x0, y1 - y0), fill, BaseOrder);
+
+            AddPiece(sr, "Border", c, new Rect(-0.5f, -0.5f, 1f, 1f), dark, BaseOrder - 1);
+
+            // Góc lõm: có 2 ô kề nhưng thiếu ô chéo => phần góc của ô này phải là viền.
+            if (r && u && !Has(c, 1, 1)) AddPiece(sr, "Corner", c, new Rect(0.5f - border, 0.5f - border, border, border), dark, BaseOrder + 1);
+            if (l && u && !Has(c, -1, 1)) AddPiece(sr, "Corner", c, new Rect(-0.5f, 0.5f - border, border, border), dark, BaseOrder + 1);
+            if (r && d && !Has(c, 1, -1)) AddPiece(sr, "Corner", c, new Rect(0.5f - border, -0.5f, border, border), dark, BaseOrder + 1);
+            if (l && d && !Has(c, -1, -1)) AddPiece(sr, "Corner", c, new Rect(-0.5f, -0.5f, border, border), dark, BaseOrder + 1);
+        }
+    }
+
+    bool Has(Vector2Int c, int dx, int dy) => Cells.Contains(new Vector2Int(c.x + dx, c.y + dy));
+
+    void AddPiece(SpriteRenderer template, string name, Vector2Int c, Rect r, Color color, int order)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = template.sprite;
+        Place(sr, c, r, color, order);
+        _renderers.Add(sr);
+    }
+
+    // Đặt sprite phủ đúng hình chữ nhật r (toạ độ tính từ tâm ô c).
+    void Place(SpriteRenderer sr, Vector2Int c, Rect r, Color color, int order)
+    {
+        Vector2 size = sr.sprite != null ? (Vector2)sr.sprite.bounds.size : Vector2.one;
+        Vector2 off = sr.sprite != null ? (Vector2)sr.sprite.bounds.center : Vector2.zero;
+        var sc = new Vector3(r.width / size.x, r.height / size.y, 1f);
+        sr.transform.localScale = sc;
+        sr.transform.localPosition = new Vector3(c.x + r.center.x - off.x * sc.x, c.y + r.center.y - off.y * sc.y, 0f);
+        sr.color = color;
+        sr.sortingOrder = order;
+        sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask; // trượt ra khỏi bàn thì bị che
+        _layers.Add((sr, order));
+    }
+
     public void SetLifted(bool lifted)
     {
-        foreach (var sr in _renderers) sr.sortingOrder = lifted ? 20 : 10;
+        foreach (var (sr, order) in _layers) sr.sortingOrder = order + (lifted ? LiftOrder : 0);
     }
 
     void Update()

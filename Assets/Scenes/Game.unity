@@ -619,9 +619,17 @@ MonoBehaviour:
   levelList: {fileID: 11400000, guid: e847830a50044d7a82b3eaf9e71f87ad, type: 2}
   testLevel: {fileID: 11400000, guid: 86b6693f13c14dfea45a1cca98653126, type: 2}
   tileSprite: {fileID: 0}
+  blockBorder: 0.07
+  blockBorderDarken: 0.6
   frameColor: {r: 0.42, g: 0.27, b: 0.72, a: 1}
   floorColor: {r: 0.17, g: 0.15, b: 0.3, a: 1}
   cellColor: {r: 0.22, g: 0.2, b: 0.38, a: 1}
+  fitToScreen: 1
+  topUI: {fileID: 874818771}
+  topReserve: 0.12
+  bottomReserve: 0.04
+  screenPadding: 0.3
+  maxScale: 1
   onLevelComplete:
     m_PersistentCalls:
       m_Calls: []

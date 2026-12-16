@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc0d4e41810c4fcea693dff8e323ad2a, type: 3}
+  m_Name: Level_04
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  width: 5
+  height: 5
+  timeLimitSeconds: 120
+  blocks:
+  - prefab: {fileID: 9022027195373057988, guid: b34a1859a77cde4498571d07b51924d5, type: 3}
+    cell: {x: 3, y: 0}
+    color: 0
+    rotation: 0
+  - prefab: {fileID: 6098867046287339359, guid: dd21c8f5a80f6104a85592933bbe7c4e, type: 3}
+    cell: {x: 1, y: 3}
+    color: 0
+    rotation: 0
+  - prefab: {fileID: 3506662862825487680, guid: bdd65b8985642c94eb14c217c530e184, type: 3}
+    cell: {x: 0, y: 3}
+    color: 2
+    rotation: 0
+  - prefab: {fileID: 3506662862825487680, guid: f9d700f6701427f4e920f84d9ccd53e6, type: 3}
+    cell: {x: 3, y: 3}
+    color: 2
+    rotation: 0
+  - prefab: {fileID: 3506662862825487680, guid: f9d700f6701427f4e920f84d9ccd53e6, type: 3}
+    cell: {x: 0, y: 1}
+    color: 3
+    rotation: 1
+  - prefab: {fileID: 6099400071980890410, guid: 0aee7bb13edec5047af87c5012c7fe02, type: 3}
+    cell: {x: 2, y: 2}
+    color: 3
+    rotation: 1
+  gates:
+  - side: 2
+    start: 0
+    length: 2
+    color: 0
+  - side: 0
+    start: 2
+    length: 3
+    color: 3
+  - side: 3
+    start: 0
+    length: 2
+    color: 2

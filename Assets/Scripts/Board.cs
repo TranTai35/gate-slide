@@ -15,9 +15,26 @@ public class Board : MonoBehaviour
     [SerializeField] private LevelData testLevel;
     [Tooltip("Sprite vuông dùng vẽ nền, khung, cổng. Để trống thì lấy sprite của khối đầu tiên.")]
     [SerializeField] private Sprite tileSprite;
+    [Tooltip("Độ dày viền quanh mỗi khối (1 = một ô)")]
+    [Range(0f, 0.2f)] [SerializeField] private float blockBorder = 0.07f;
+    [Tooltip("Màu viền = màu khối nhân với số này (nhỏ = tối hơn)")]
+    [Range(0f, 1f)] [SerializeField] private float blockBorderDarken = 0.6f;
     [SerializeField] private Color frameColor = new Color(0.42f, 0.27f, 0.72f);
     [SerializeField] private Color floorColor = new Color(0.17f, 0.15f, 0.30f);
     [SerializeField] private Color cellColor = new Color(0.22f, 0.20f, 0.38f);
+
+    [Header("Tự co bàn cho vừa màn hình")]
+    [Tooltip("Bàn lớn thì tự thu nhỏ và nằm dưới phần UI phía trên")]
+    [SerializeField] private bool fitToScreen = true;
+    [Tooltip("UI ở mép trên (TimerText). Bàn sẽ nằm dưới mép dưới của nó.")]
+    [SerializeField] private RectTransform topUI;
+    [Tooltip("Phần màn hình chừa ở trên khi chưa gán Top UI (0.12 = 12%)")]
+    [Range(0f, 0.5f)] [SerializeField] private float topReserve = 0.12f;
+    [Range(0f, 0.3f)] [SerializeField] private float bottomReserve = 0.04f;
+    [Tooltip("Khoảng trống quanh khung bàn (đơn vị ô)")]
+    [SerializeField] private float screenPadding = 0.3f;
+    [Tooltip("Không phóng to hơn mức này (1 = cỡ gốc, bàn nhỏ giữ nguyên cỡ)")]
+    [SerializeField] private float maxScale = 1f;
 
     public UnityEvent onLevelComplete;   // gắn UI thắng màn vào đây
 
@@ -57,10 +74,13 @@ public class Board : MonoBehaviour
     Vector2 _grabOffset;
     Vector2Int _dragStartCell;
     int _blocksLeft;
+    Vector3 _homePos;
+    Vector2Int _lastScreen;
 
     void Start()
     {
         _cam = Camera.main;
+        _homePos = transform.position;
         if (GameSession.HasSelection && levelList != null)
             LoadLevel(GameSession.SelectedLevel);         // vào từ menu
         else if (testLevel != null)
@@ -142,13 +162,14 @@ public class Board : MonoBehaviour
             var go = Instantiate(spawn.prefab, transform);
             go.name = $"{spawn.prefab.name} ({spawn.color})";
             var block = go.AddComponent<Block>();
-            block.Init(this, spawn.color, spawn.cell, spawn.rotation);
+            block.Init(this, spawn.color, spawn.cell, spawn.rotation, blockBorder, blockBorderDarken);
             _blocks.Add(block);
             _cellPos.Add(spawn.cell);
         }
         _blocksLeft = _blocks.Count;
         RebuildOccupancy();
         Interactive = true;
+        FitToScreen();
         LevelLoaded?.Invoke();
     }
 
@@ -182,17 +203,42 @@ public class Board : MonoBehaviour
         return sr;
     }
 
-    // Bàn được căn giữa tại vị trí của object Board.
-    public Vector3 GridToWorld(Vector2 grid)
-    {
-        var origin = (Vector2)transform.position - new Vector2((_w - 1) * 0.5f, (_h - 1) * 0.5f);
-        return origin + grid;
-    }
+    // Bàn được căn giữa tại vị trí của object Board; tính cả scale của Board (khi tự co cho vừa màn hình).
+    Vector2 HalfSize => new Vector2((_w - 1) * 0.5f, (_h - 1) * 0.5f);
 
-    Vector2 WorldToGrid(Vector2 world)
+    public Vector3 GridToWorld(Vector2 grid) => transform.TransformPoint(grid - HalfSize);
+
+    Vector2 WorldToGrid(Vector2 world) => (Vector2)transform.InverseTransformPoint(world) + HalfSize;
+
+    // Co bàn (không bao giờ to hơn maxScale) và đặt vào giữa vùng trống bên dưới UI phía trên.
+    void FitToScreen()
     {
-        var origin = (Vector2)transform.position - new Vector2((_w - 1) * 0.5f, (_h - 1) * 0.5f);
-        return world - origin;
+        _lastScreen = new Vector2Int(Screen.width, Screen.height);
+        if (!fitToScreen || _cam == null || !_cam.orthographic || _w == 0) return;
+
+        float camH = 2f * _cam.orthographicSize, camW = camH * _cam.aspect;
+        float top = topReserve;
+        if (topUI != null && Screen.height > 0)
+        {
+            Canvas.ForceUpdateCanvases();
+            var canvas = topUI.GetComponentInParent<Canvas>();
+            Camera uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            var corners = new Vector3[4];
+            topUI.GetWorldCorners(corners);
+            float bottomPx = Mathf.Min(RectTransformUtility.WorldToScreenPoint(uiCam, corners[0]).y,
+                                       RectTransformUtility.WorldToScreenPoint(uiCam, corners[3]).y);
+            top = Mathf.Clamp01(1f - bottomPx / Screen.height);
+        }
+
+        float availH = camH * Mathf.Max(0.1f, 1f - top - bottomReserve);
+        float boardW = _w + 2 * FrameThickness + 2 * screenPadding;
+        float boardH = _h + 2 * FrameThickness + 2 * screenPadding;
+        float s = Mathf.Min(maxScale, availH / boardH, camW / boardW);
+        transform.localScale = new Vector3(s, s, 1f);
+
+        float camTop = _cam.transform.position.y + camH * 0.5f;
+        float bandCenterY = camTop - camH * top - availH * 0.5f;
+        transform.position = new Vector3(_homePos.x, bandCenterY, _homePos.z);
     }
 
     void RebuildOccupancy()
@@ -209,6 +255,9 @@ public class Board : MonoBehaviour
 
     void Update()
     {
+        // Đổi cỡ cửa sổ (trình duyệt, xoay điện thoại) thì co lại bàn cho vừa.
+        if (Screen.width != _lastScreen.x || Screen.height != _lastScreen.y) FitToScreen();
+
         var pointer = Pointer.current;
         if (pointer == null || _cam == null || _occ == null) return;
         if (!Interactive) { if (_drag != null) EndDrag(); return; }   // đang kéo dở thì thả xuống
@@ -246,21 +295,26 @@ public class Board : MonoBehaviour
         {
             Vector2 delta = target - pos;
             if (delta.sqrMagnitude < 1e-6f) break;
-            float sx = Mathf.Clamp(delta.x, -MaxStep, MaxStep);
-            float sy = Mathf.Clamp(delta.y, -MaxStep, MaxStep);
-            bool movedX = Mathf.Abs(sx) > 1e-5f && TryMove(ref pos, sx, 0);
-            bool movedY = Mathf.Abs(sy) > 1e-5f && TryMove(ref pos, 0, sy);
-            // Kẹt cả hai hướng mà khối hơi lệch hàng/cột: đẩy nhẹ về hàng để nó lách được vào khe.
-            // Chỉ làm khi thật sự kẹt, và không đẩy ngược hướng đang kéo (trước đây việc này
-            // triệt tiêu bước đi ngang khi kéo chéo về phía khối bên cạnh => khối đứng im).
-            if (!movedX && !movedY)
+
+            // Trục chính = hướng người chơi đang kéo nhiều hơn. Đi trục chính trước.
+            bool majorX = Mathf.Abs(delta.x) >= Mathf.Abs(delta.y);
+            float sMajor = Mathf.Clamp(majorX ? delta.x : delta.y, -MaxStep, MaxStep);
+            float sMinor = Mathf.Clamp(majorX ? delta.y : delta.x, -MaxStep, MaxStep);
+
+            bool movedMajor = false, movedMinor = false;
+            if (Mathf.Abs(sMajor) > 1e-5f)
             {
-                if (Mathf.Abs(sy) > 1e-5f) movedX = NudgeToRow(ref pos, true, delta.x);
-                if (!movedX && Mathf.Abs(sx) > 1e-5f) movedY = NudgeToRow(ref pos, false, delta.y);
+                movedMajor = majorX ? TryMove(ref pos, sMajor, 0) : TryMove(ref pos, 0, sMajor);
+                // Bị chặn vì hơi lệch hàng (ví dụ đang lách vào khe giữa 2 khối): hút thẳng về hàng gần nhất
+                // rồi đi tiếp, dù tay đang lệch hướng nào. Không đi được thì giữ nguyên như cũ.
+                if (!movedMajor) movedMajor = AlignAndMove(ref pos, majorX, sMajor);
             }
+            if (Mathf.Abs(sMinor) > 1e-5f)
+                movedMinor = majorX ? TryMove(ref pos, 0, sMinor) : TryMove(ref pos, sMinor, 0);
+
             _drag.GridPos = pos;
             if (TryExitWhileDragging()) return;
-            if (!movedX && !movedY) break;
+            if (!movedMajor && !movedMinor) break;
         }
     }
 
@@ -276,15 +330,20 @@ public class Board : MonoBehaviour
         return false;
     }
 
-    // desired = người chơi đang muốn đi bao nhiêu theo trục này; không nudge ngược chiều đó.
-    bool NudgeToRow(ref Vector2 pos, bool alongX, float desired)
+    // Căn trục phụ về hàng/cột gần nhất (lệch tối đa AlignAssist ô) rồi thử đi trục chính.
+    // Chỉ giữ kết quả nếu nhờ căn mà đi được; không thì trả khối về chỗ cũ.
+    const float AlignAssist = 0.45f;
+    bool AlignAndMove(ref Vector2 pos, bool majorX, float step)
     {
-        float v = alongX ? pos.x : pos.y;
-        float d = Mathf.Floor(v + 0.5f) - v;
-        if (Mathf.Abs(d) < 1e-4f || Mathf.Abs(d) > 0.45f) return false;
-        if (Mathf.Abs(desired) > 0.05f && Mathf.Sign(desired) != Mathf.Sign(d)) return false;
-        float step = Mathf.Clamp(d, -MaxStep, MaxStep);
-        return alongX ? TryMove(ref pos, step, 0) : TryMove(ref pos, 0, step);
+        float v = majorX ? pos.y : pos.x;
+        float r = Mathf.Floor(v + 0.5f);
+        if (Mathf.Abs(r - v) < 1e-4f || Mathf.Abs(r - v) > AlignAssist) return false;
+        // Lệch dưới 1 ô nên chỉ cần kiểm chỗ đích là đủ (chỗ đang đứng vốn đã trống).
+        var aligned = majorX ? new Vector2(pos.x, r) : new Vector2(r, pos.y);
+        if (!FitsContinuous(aligned)) return false;
+        bool moved = majorX ? TryMove(ref aligned, step, 0) : TryMove(ref aligned, 0, step);
+        if (moved) pos = aligned;
+        return moved;
     }
 
     static Vector2 Clean(Vector2 p)
